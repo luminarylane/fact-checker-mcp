@@ -12,22 +12,22 @@ Exposes both an MCP (StreamableHTTP) interface for AI agents and a REST API for 
 
 ### MCP Tools
 
-| Tool | Description |
-|------|-------------|
-| `extractClaims` | Extract verifiable claims from text with type and durability classification |
+| Tool            | Description                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `extractClaims` | Extract verifiable claims from text with type and durability classification                                          |
 | `verifyContent` | Verify outbound content — extracts claims, checks each against cache + Haiku, returns verdicts and corrected content |
-| `verifySignal` | Verify an inbound signal claim — returns a trust assessment with action recommendation |
-| `getFactMemory` | Search the fact-checker cache for previously verified claims |
+| `verifySignal`  | Verify an inbound signal claim — returns a trust assessment with action recommendation                               |
+| `getFactMemory` | Search the fact-checker cache for previously verified claims                                                         |
 
 ### REST API
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/extract-claims` | Extract claims from text |
-| POST | `/api/verify-content` | Verify content (GATE tool) |
-| POST | `/api/verify-signal` | Verify a signal claim (SENSE tool) |
-| GET | `/api/fact-memory?query=...` | Search cached verifications |
-| GET | `/health` | Health check |
+| Method | Endpoint                     | Description                        |
+| ------ | ---------------------------- | ---------------------------------- |
+| POST   | `/api/extract-claims`        | Extract claims from text           |
+| POST   | `/api/verify-content`        | Verify content (GATE tool)         |
+| POST   | `/api/verify-signal`         | Verify a signal claim (SENSE tool) |
+| GET    | `/api/fact-memory?query=...` | Search cached verifications        |
+| GET    | `/health`                    | Health check                       |
 
 ## Quick Start
 
@@ -66,6 +66,7 @@ npm start
 ```
 
 The server starts two listeners:
+
 - **REST API** on port 8004 (configurable via `PORT`)
 - **MCP transport** on port 8005 (configurable via `MCP_PORT`)
 
@@ -93,6 +94,7 @@ Extracts verifiable claims from text using Claude Haiku. Each claim is classifie
 ### Content Verification (`verifyContent` / GATE)
 
 Full content verification pipeline:
+
 1. Extract claims from content
 2. Fingerprint each claim using SPO (Subject-Predicate-Object) triples
 3. Check Redis cache for previously verified claims
@@ -102,6 +104,7 @@ Full content verification pipeline:
 ### Signal Verification (`verifySignal` / SENSE)
 
 Verifies a single inbound claim (e.g., "Company X raised $50M") and returns:
+
 - Signal verdict: `verified`, `likely_true`, `uncertain`, `likely_false`, `contradicted`
 - Action recommendation: `safe_to_act`, `proceed_with_caution`, `needs_human_review`, `do_not_act`
 
@@ -115,18 +118,18 @@ Search previously verified claims by keyword. Useful for avoiding re-verificatio
 
 ## Configuration
 
-| Env Var | Default | Description |
-|---------|---------|-------------|
-| `ANTHROPIC_API_KEY` | — | **Required.** Anthropic API key |
-| `ANTHROPIC_MODEL` | `claude-haiku-4-5-20251001` | Model to use for verification |
-| `REDIS_URL` | — | Redis connection URL (optional) |
-| `PORT` | `8004` | REST API port |
-| `MCP_PORT` | `8005` | MCP transport port |
-| `HOST` | `0.0.0.0` | Bind address |
-| `CACHE_TTL_PERMANENT` | `-1` | Cache TTL for permanent facts (seconds, -1 = no expiry) |
-| `CACHE_TTL_DURABLE` | `2592000` | Cache TTL for durable facts (30 days) |
-| `CACHE_TTL_TRANSIENT` | `86400` | Cache TTL for transient facts (1 day) |
-| `CACHE_TTL_VOLATILE` | `3600` | Cache TTL for volatile facts (1 hour) |
+| Env Var               | Default                     | Description                                             |
+| --------------------- | --------------------------- | ------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`   | —                           | **Required.** Anthropic API key                         |
+| `ANTHROPIC_MODEL`     | `claude-haiku-4-5-20251001` | Model to use for verification                           |
+| `REDIS_URL`           | —                           | Redis connection URL (optional)                         |
+| `PORT`                | `8004`                      | REST API port                                           |
+| `MCP_PORT`            | `8005`                      | MCP transport port                                      |
+| `HOST`                | `0.0.0.0`                   | Bind address                                            |
+| `CACHE_TTL_PERMANENT` | `-1`                        | Cache TTL for permanent facts (seconds, -1 = no expiry) |
+| `CACHE_TTL_DURABLE`   | `2592000`                   | Cache TTL for durable facts (30 days)                   |
+| `CACHE_TTL_TRANSIENT` | `86400`                     | Cache TTL for transient facts (1 day)                   |
+| `CACHE_TTL_VOLATILE`  | `3600`                      | Cache TTL for volatile facts (1 hour)                   |
 
 ## Architecture
 

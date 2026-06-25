@@ -128,7 +128,10 @@ export async function cacheInvalidate(fingerprint: string): Promise<void> {
   try {
     await client.del(`${KEY_PREFIX}${fingerprint}`);
   } catch (err) {
-    logger.warn({ err, fingerprint }, "[fact-checker] Cache invalidation error");
+    logger.warn(
+      { err, fingerprint },
+      "[fact-checker] Cache invalidation error",
+    );
   }
 }
 

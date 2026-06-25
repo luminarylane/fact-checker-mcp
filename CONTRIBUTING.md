@@ -5,11 +5,13 @@ Thank you for your interest in contributing! This guide will help you get starte
 ## Development Setup
 
 ### Prerequisites
+
 - Node.js 20+
 - Redis (optional — tests use ioredis-mock)
 - Git
 
 ### Installation
+
 ```bash
 git clone https://github.com/luminarylane/fact-checker-mcp.git
 cd fact-checker-mcp
@@ -19,14 +21,17 @@ npm install
 ## Development Workflow
 
 ### 1. Create a Branch
+
 ```bash
 git checkout -b feature/your-description
 ```
 
 ### 2. Make Changes
+
 Follow the existing code style and conventions.
 
 ### 3. Build & Test
+
 ```bash
 npm run build
 npx tsc --noEmit
@@ -34,6 +39,7 @@ npm test
 ```
 
 ### 4. Push and Create PR
+
 ```bash
 git push origin your-branch-name
 gh pr create --title "Description" --body "Details..."
