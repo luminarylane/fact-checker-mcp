@@ -10,6 +10,8 @@ import logger from "./lib/logger.js";
 import { config } from "./config.js";
 import { app } from "./server.js";
 import { mcpApp, closeAllSessions } from "./mcp.js";
+import { flushLangfuse, shutdownLangfuse } from "./lib/langfuse.js";
+
 const restServer = app.listen(config.port, config.host, () => {
   logger.info(`
 ╔═══════════════════════════════════════════════════════════════╗
@@ -20,6 +22,8 @@ const restServer = app.listen(config.port, config.host, () => {
 ╠═══════════════════════════════════════════════════════════════╣
 ║  Health:      http://localhost:${config.port}/health (REST)            ║
 ║               http://localhost:${config.mcpPort}/health (MCP)             ║
+╠═══════════════════════════════════════════════════════════════╣
+║  Tools: (none yet — see tickets #769-#774)                    ║
 ╚═══════════════════════════════════════════════════════════════╝
   `);
 });
@@ -34,6 +38,8 @@ async function shutdown() {
   restServer.close();
   mcpServer.close();
   await closeAllSessions();
+  await flushLangfuse();
+  await shutdownLangfuse();
   process.exit(0);
 }
 

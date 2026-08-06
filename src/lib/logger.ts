@@ -1,7 +1,18 @@
-const logger = {
-  info: (...args: unknown[]) => console.error("[info]", ...args),
-  warn: (...args: unknown[]) => console.error("[warn]", ...args),
-  error: (...args: unknown[]) => console.error("[error]", ...args),
-};
+import pino from "pino";
+
+const logger = pino({
+  level: process.env.LOG_LEVEL || "info",
+  formatters: {
+    level: (label: string) => ({ level: label }),
+  },
+  base: {
+    service: "fact-checker-mcp",
+    environment: process.env.NODE_ENV || "development",
+  },
+  redact: {
+    paths: ["*.password", "*.token", "*.apiKey", "*.secret"],
+    censor: "[REDACTED]",
+  },
+});
 
 export default logger;

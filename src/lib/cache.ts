@@ -1,7 +1,7 @@
 /**
  * Semantic cache layer for fact-checker results.
  * Uses SPO fingerprints as keys so equivalent claims share a cache entry.
- * Lazy singleton Redis client.
+ * Lazy singleton Redis client — same pattern as scraping-cache.ts.
  */
 
 import { Redis } from "ioredis";
@@ -21,6 +21,7 @@ import { ValidationError } from "../types.js";
 const KEY_PREFIX = "fc:";
 const SIGNAL_KEY_PREFIX = "fs:";
 
+// Lazy singleton — same pattern as src/web/src/lib/services/cache/scraping-cache.ts
 let redis: Redis | null = null;
 
 function getRedisClient(): Redis | null {

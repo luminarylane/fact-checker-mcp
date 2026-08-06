@@ -37,7 +37,15 @@ Exposes both an MCP (StreamableHTTP) interface for AI agents and a REST API for 
 - An [Anthropic API key](https://console.anthropic.com/)
 - Redis (optional — caching is gracefully skipped when unavailable)
 
-### Install
+### Install from npm
+
+```bash
+npx -y @luminarylane/fact-checker-mcp
+```
+
+The command starts the server with Streamable HTTP on port `8005` by default.
+
+### Install from source
 
 ```bash
 git clone https://github.com/luminarylane/fact-checker-mcp.git
@@ -70,20 +78,11 @@ The server starts two listeners:
 - **REST API** on port 8004 (configurable via `PORT`)
 - **MCP transport** on port 8005 (configurable via `MCP_PORT`)
 
-### Claude Desktop Configuration
+### Connect an MCP client
 
-Add to your `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "fact-checker": {
-      "command": "node",
-      "args": ["/path/to/fact-checker-mcp/dist/index.js"]
-    }
-  }
-}
-```
+Connect an MCP client to `http://localhost:8005/mcp` after starting the server.
+The REST API is available on port `8004` by default. Configure both ports with
+`MCP_PORT` and `PORT` if required.
 
 ## How It Works
 

@@ -1,5 +1,6 @@
 /**
  * REST API server for the Fact-Checker service.
+ * Provides /health endpoint. Tool-specific routes added by later tickets.
  */
 
 import express, { Request, Response } from "express";
@@ -15,11 +16,31 @@ import type { Durability } from "./types.js";
 export const app = express();
 app.use(express.json());
 
-app.use((req, _res, next) => {
-  if (req.path !== "/health") {
-    logger.info(`[REST] ${req.method} ${req.path}`);
-  }
+// Request logging + Prometheus metrics
+import {
+  httpRequestsTotal,
+  httpRequestDuration,
+  registry,
+} from "./lib/metrics.js";
+
+app.use((req, res, next) => {
+  if (req.path === "/metrics" || req.path === "/health") return next();
+  const start = Date.now();
+  logger.info(`[REST] ${req.method} ${req.path}`);
+  res.on("finish", () => {
+    const durationSec = (Date.now() - start) / 1000;
+    httpRequestsTotal
+      .labels(req.method, req.path, String(res.statusCode))
+      .inc();
+    httpRequestDuration.labels(req.method, req.path).observe(durationSec);
+  });
   next();
+});
+
+// Prometheus metrics endpoint
+app.get("/metrics", async (_req: Request, res: Response) => {
+  res.set("Content-Type", registry.contentType);
+  res.send(await registry.metrics());
 });
 
 app.get("/health", (_req, res) => {
