@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 /**
  * Fact-Checker MCP Server — Entry point
  *
