@@ -1,8 +1,9 @@
 /**
  * MCP server for the Fact-Checker service.
  *
- * Streamable HTTP transport over Express.
+ * Streamable HTTP transport over Express — same pattern as mcp-server.
  * Simplified session tracking (no auth) for agent-to-agent communication.
+ * Tool registration happens in later tickets (#769-#774).
  */
 
 import express, { Request, Response } from "express";
@@ -12,6 +13,11 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import logger from "./lib/logger.js";
+import {
+  getSessionTrace,
+  flushLangfuse,
+  shutdownLangfuse,
+} from "./lib/langfuse.js";
 import { config } from "./config.js";
 import { extractClaims } from "./services/extract.js";
 import { verifyContent } from "./services/verify-content.js";
@@ -20,7 +26,7 @@ import { searchFacts } from "./lib/cache.js";
 import { textResult, errorResult, senseResult } from "./lib/response.js";
 import { CLAIM_TYPES, DURABILITIES, ValidationError } from "./types.js";
 
-// Active sessions
+// Active sessions (no auth — internal agent-to-agent use)
 const sessions = new Map<
   string,
   {
@@ -33,7 +39,10 @@ const sessions = new Map<
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 const MAX_CONCURRENT_SESSIONS = 30;
 
-/** Create a new MCP server instance with all fact-checker tools. */
+/**
+ * Create a new MCP server instance with no tools registered yet.
+ * Tools will be added incrementally by tickets #769-#774.
+ */
 export function createMcpServer(): McpServer {
   const server = new McpServer({
     name: config.serverName,
@@ -56,16 +65,22 @@ export function createMcpServer(): McpServer {
       },
     },
     async (args) => {
+      const trace = getSessionTrace("fact-checker-mcp");
+      const span = trace?.span({ name: "tool:extractClaims", input: args });
       try {
         const result = await extractClaims({
           text: args.text,
           claimTypes: args.claimTypes,
         });
+        span?.update({ output: result });
         return senseResult(result, "Fact-Checker");
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         logger.error({ err }, "[MCP] extractClaims failed");
+        span?.update({ output: { error: message }, level: "ERROR" });
         return errorResult("EXTRACT_CLAIMS_FAILED", message);
+      } finally {
+        span?.end();
       }
     },
   );
@@ -96,12 +111,16 @@ export function createMcpServer(): McpServer {
       },
     },
     async (args) => {
+      const trace = getSessionTrace("fact-checker-mcp");
+      const span = trace?.span({ name: "tool:verifyContent", input: args });
       try {
         const result = await verifyContent(args);
+        span?.update({ output: result });
         return textResult(result);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         logger.error({ err }, "[MCP] verifyContent failed");
+        span?.update({ output: { error: message }, level: "ERROR" });
 
         if (err instanceof ValidationError) {
           return errorResult("VERIFY_CONTENT_FAILED", message, {
@@ -113,6 +132,8 @@ export function createMcpServer(): McpServer {
           action:
             "RETRY: An unexpected error occurred. Retry the request. If it persists, try with shorter content.",
         });
+      } finally {
+        span?.end();
       }
     },
   );
@@ -139,12 +160,16 @@ export function createMcpServer(): McpServer {
       },
     },
     async (args) => {
+      const trace = getSessionTrace("fact-checker-mcp");
+      const span = trace?.span({ name: "tool:verifySignal", input: args });
       try {
         const result = await verifySignal(args);
+        span?.update({ output: result });
         return textResult(result);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         logger.error({ err }, "[MCP] verifySignal failed");
+        span?.update({ output: { error: message }, level: "ERROR" });
 
         if (err instanceof ValidationError) {
           return errorResult("VERIFY_SIGNAL_FAILED", message, {
@@ -156,6 +181,8 @@ export function createMcpServer(): McpServer {
           action:
             "RETRY: An unexpected error occurred. Retry the request. If it persists, try with a simpler claim.",
         });
+      } finally {
+        span?.end();
       }
     },
   );
@@ -189,12 +216,16 @@ export function createMcpServer(): McpServer {
       },
     },
     async (args) => {
+      const trace = getSessionTrace("fact-checker-mcp");
+      const span = trace?.span({ name: "tool:getFactMemory", input: args });
       try {
         const result = await searchFacts(args);
+        span?.update({ output: result });
         return textResult(result);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         logger.error({ err }, "[MCP] getFactMemory failed");
+        span?.update({ output: { error: message }, level: "ERROR" });
 
         if (err instanceof ValidationError) {
           return errorResult("GET_FACT_MEMORY_FAILED", message, {
@@ -206,6 +237,8 @@ export function createMcpServer(): McpServer {
           action:
             "RETRY: An unexpected error occurred. Retry the request. If it persists, the cache may be unavailable.",
         });
+      } finally {
+        span?.end();
       }
     },
   );

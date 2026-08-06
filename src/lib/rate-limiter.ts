@@ -73,8 +73,7 @@ const MAX_429_RETRIES = 3;
  * Uses tryConsume directly — single refill per check.
  */
 export function checkRateLimit():
-  | { allowed: true }
-  | { allowed: false; retryAfterMs: number } {
+  { allowed: true } | { allowed: false; retryAfterMs: number } {
   if (haikuBucket.tryConsume()) {
     return { allowed: true };
   }
