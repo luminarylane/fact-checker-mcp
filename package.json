@@ -39,7 +39,7 @@
     "check": "npm test && npm run build"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.100.1",
+    "@anthropic-ai/sdk": "^0.115.0",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "express": "^5.2.1",
     "ioredis": "^5.6.1",
