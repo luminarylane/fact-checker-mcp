@@ -1,6 +1,6 @@
 {
   "name": "@luminarylane/fact-checker-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Fact-Checker MCP Server - SENSE + GATE verification service with semantic cache",
   "type": "module",
   "main": "dist/index.js",
